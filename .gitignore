@@ -1,0 +1,10 @@
+node_modules/
+dist/
+__pycache__/
+.local-native-qa/
+/*-REPORT.json
+/FINAL-REVIEW.md
+/LOCAL-NATIVE-QA.json
+/tools/finish-local-install.py
+/tools/restore-original-handler.py
+.DS_Store
