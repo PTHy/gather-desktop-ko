@@ -45,5 +45,15 @@ export async function checkSettingsComponent(bundle) {
   assert.deepEqual(accountWrites,['en-US']);
   assert.deepEqual(localWrites,[true,false]);
   assert.equal(reloads,2);
+  options.push({value:'ko',label:'한국어'});
+  await render().onChange('ko');
+  assert.deepEqual(Array.from(render().options,x=>x.value),['en-US','fr','ko']);
+  assert.deepEqual(accountWrites,['en-US','ko']);
+  assert.equal(reloads,2);
+  preference.enabled=true;
+  await render().onChange('fr');
+  assert.equal(preference.enabled,false);
+  assert.equal(accountWrites.at(-1),'fr');
+  assert.equal(reloads,3);
   console.log('공개 설정 컴포넌트의 한국어 선택·취소·영어 복귀 및 계정 쓰기 분리 통과');
 }

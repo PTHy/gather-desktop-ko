@@ -77,6 +77,8 @@ async function launch(reload) {
     assert.equal(ws.host,root);
     page = await connect(ws.href);
     const evaluate = async expression => (await page.send('Runtime.evaluate',{expression,returnByValue:true})).result.value;
+    const loadedCatalog = () => performance.getEntriesByType('resource').map(item => new URL(item.name))
+      .find(url => url.origin === location.origin && /^\/locales\/en-US\.[a-f0-9]{7,64}\.json$/.test(url.pathname))?.href;
     let evidence;
     const check = async () => until(async () => {
       const state = await evaluate(`({
@@ -84,11 +86,11 @@ async function launch(reload) {
         labels:['오피스에 로그인하거나 계정을 만드세요','Google로 계속하기','SSO로 계속하기','이메일로 로그인'].map((text,i)=>
           Array.from(document.querySelectorAll(i===0?'h1':'button')).some(el=>el.textContent.trim()===text)),
         hook:Response.prototype.json.toString().includes('translations'),
-        catalog:performance.getEntriesByType('resource').some(r=>r.name.endsWith('/locales/en-US.a91eb8e58.json')),
+        catalog:Boolean((${loadedCatalog})()),
         path:location.pathname
       })`);
       evidence = state && {bridge:state.bridge==='0.70.4',signIn:state.path==='/signin',labels:state.labels,hook:state.hook,catalog:state.catalog};
-      return state?.path === '/signin' && state.bridge === '0.70.4' && state.labels.every(Boolean);
+      return state?.path === '/signin' && state.bridge === '0.70.4' && state.labels.every(Boolean) && state.catalog;
     },'네이티브 브리지 또는 로그인 번역 4개 검증 실패').catch(error=>{console.error(evidence); throw error;});
     if (reload) {
       await until(async () => (await evaluate('typeof window.gatherKoPreference')) === 'object','언어 설정 브리지 대기');
@@ -111,7 +113,7 @@ async function launch(reload) {
     const expected = Object.fromEntries(Object.entries(pairs).map(([key,[,translation]])=>[key,translation]));
     const catalogCheck = await page.send('Runtime.evaluate',{
       expression:`(async () => {
-        const response = await fetch('/locales/en-US.a91eb8e58.json',{credentials:'omit'});
+        const response = await fetch((${loadedCatalog})(),{credentials:'omit'});
         const data = await response.json();
         return Object.keys(data).length === 3620 && Object.entries(${JSON.stringify(expected)}).every(([id,text])=>data[id]===text);
       })()`, awaitPromise:true,returnByValue:true

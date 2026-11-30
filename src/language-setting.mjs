@@ -18,9 +18,12 @@ export function installLanguageSetting(preference) {
           return {...original, Y(type, props, ...rest) {
             if (Array.isArray(props?.options) && props.options.length &&
                 props.options[0] === load(79824).D5[0] && type === load(51769).l6) {
-              props = {...props, value: preference.enabled ? 'ko' : props.value,
-                options: [...props.options, {value:'ko', label:'한국어', shortLabel:'한국어'}],
-                onChange: changeLanguage.bind(null, props.onChange)};
+              const officialKorean = props.options.some(option => option.value === 'ko');
+              if (!officialKorean || preference.enabled) {
+                props = {...props, value: preference.enabled ? 'ko' : props.value,
+                  options: officialKorean ? props.options : [...props.options, {value:'ko', label:'한국어', shortLabel:'한국어'}],
+                  onChange: changeLanguage.bind(null, props.onChange, officialKorean)};
+              }
             }
             return original.Y(type, props, ...rest);
           }};
@@ -28,12 +31,13 @@ export function installLanguageSetting(preference) {
         return factory.call(this, module, exports, scopedLoad);
       };
     }
-    async function changeLanguage(original, value) {
-      if (value !== 'ko' && !preference.enabled) return original(value);
-      if (value === 'ko' && preference.enabled) return;
+    async function changeLanguage(original, officialKorean, value) {
+      const localKorean = !officialKorean && value === 'ko';
+      if (!localKorean && !preference.enabled) return original(value);
+      if (localKorean && preference.enabled) return;
       if (!window.confirm('언어를 바꾸려면 Gather 화면을 다시 불러와야 합니다. 지금 변경할까요?')) return;
-      if (value !== 'ko') await original(value);
-      await preference.set(value === 'ko');
+      if (!localKorean) await original(value);
+      await preference.set(localKorean);
       window.location.reload();
     }
     let factory = decorate(modules[settingsId]);

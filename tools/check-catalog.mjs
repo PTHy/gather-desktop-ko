@@ -10,16 +10,16 @@ const publicResponse = async (path, hash) => {
 };
 const page = await fetch('https://app.v2.gather.town/signin',{credentials:'omit',redirect:'error'});
 assert.equal(page.status,200);
-assert.match(await page.text(),/<script\b[^>]*\bsrc="\/main\.618c7378dde9fbed\.js"/,'현재 로그인 페이지의 배포가 변경되었습니다');
-const loader = await publicResponse('main.618c7378dde9fbed.js','e5122ec771fd6ae83ddb265140f12712c03880daf64e1a48b2a19336266a9f6b');
-assert(loader.includes('fetch((e=I.Hg,`/locales/${(0,x.eG)(e)}.a91eb8e58.json`))).json()'));
-const catalog=JSON.parse(await publicResponse('locales/en-US.a91eb8e58.json','960f20f72a8926f51e8b0b889f5195b469d5eaae894ef17835ecc309c22dff1e'));
+assert.match(await page.text(),/<script\b[^>]*\bsrc="\/main\.bd5741780ffe8bd4\.js"/,'현재 로그인 페이지의 배포가 변경되었습니다');
+const loader = await publicResponse('main.bd5741780ffe8bd4.js','3296574826f0d021343474230ed841144b49ebf0f7acc551a38da44d614618e5');
+assert(loader.includes('fetch((e=I.Hg,`/locales/${(0,x.eG)(e)}.038a1cb67.json`))).json()'));
+const catalog=JSON.parse(await publicResponse('locales/en-US.038a1cb67.json','960f20f72a8926f51e8b0b889f5195b469d5eaae894ef17835ecc309c22dff1e'));
 const reviewed=JSON.parse(fs.readFileSync(new URL('../src/remote.json',import.meta.url)));
 assert.equal(Object.keys(catalog).length,3620);
 assert.deepEqual(Object.keys(reviewed).sort(),Object.keys(catalog).sort());
 for (const [id,[english]] of Object.entries(reviewed)) assert.equal(catalog[id],english);
 console.log(JSON.stringify({reviewed:Object.keys(reviewed).length,total:Object.keys(catalog).length}));
-const components = await publicResponse('bundle.88a214e76597dc3d.js','0c59752113f39fafe743e1addf3c6f5b404e1b42761dfda755fe199eb11178d4');
+const components = await publicResponse('bundle.b6bef98c8d252aec.js','d356b67f1934205edbf9f07c62aa832cd760a8ba346b41fa2a5e3d61854e0f01');
 for (const [slot,id,call] of [['placeholder','4841a72','y'],['tooltip','9ee4e97','eD'],['"aria-label"','Dismiss','c']]) {
   assert(components.includes(slot + ':(0,'+call+'.t)("'+id+'")'));
   assert(Object.hasOwn(reviewed,id));
