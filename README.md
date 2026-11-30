@@ -40,3 +40,5 @@ npm run build:web
 ```
 
 `npm test`는 공식 macOS 앱에서 메뉴 원문과 로더를 검사합니다. `npm run test:package`는 임시 앱 복사본에 패치를 설치하고 복구합니다. 공식 앱의 백업으로 검사하려면 `GATHER_KO_OFFICIAL_APP`에 백업 경로를 지정하세요. 웹 확장은 `npm run test:web`, 릴리스 도구는 `npm run test:release`로 검사합니다. 현재 Gather 웹 배포와 번역 원문을 대조하려면 `node tools/check-catalog.mjs`를 실행하세요.
+
+현재 시험 환경과 남은 확인 항목은 [호환성 검토 기록](docs/verification.md)에 있습니다.
