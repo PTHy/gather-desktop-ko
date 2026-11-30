@@ -28,7 +28,7 @@ function setup(options={}) {
     Object.defineProperty(response,'url',{value:options.responseUrl || new URL(input instanceof Request ? input.url : input, url).href});
     return Promise.resolve(response);
   };
-  window.eval('('+installCatalog.toString()+')')(url,pairs);
+  window.eval('('+installCatalog.toString()+')')(pairs);
   return window;
 }
 test('73개 네이티브 키와 ICU 변수·select 분기·마크업 일치',() => {
@@ -75,7 +75,7 @@ test('ICU 분기·offset·#·스타일·태그 위치의 변경 감지',() => {
 test('3,620개 검토 키 번역 및 원문 불일치·새 버전·다른 출처·잘못된 응답 처리',async()=>{
   assert.equal(Object.keys(pairs).length,3620);
   let w=setup();
-  const messages=await (await w.fetch(route)).json();
+  const messages=await (await w.fetch(route.replace("a91eb8e58","b12345678"))).json();
   for (const [id,[,ko]] of Object.entries(pairs)) assert.equal(messages[id],ko);
   assert.equal(messages.custom,'Chat');
   for (const [options,input] of [[{},'/api/messages'],[{},route+'?different'],[{},'/locales/en-US.future.json'],

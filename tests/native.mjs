@@ -7,7 +7,7 @@ import {randomUUID} from 'node:crypto';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
-const app = fileURLToPath(new URL('../dist/Gather Korean Preview.app', import.meta.url));
+const app = process.env.GATHER_KO_PREVIEW_APP || fileURLToPath(new URL('../dist/Gather Korean Preview.app', import.meta.url));
 const plist = key => execFileSync('/usr/libexec/PlistBuddy',['-c','Print :' + key,app + '/Contents/Info.plist'],{encoding:'utf8'}).trim();
 assert.equal(plist('CFBundleIdentifier'),'com.gather.GatherV2.KoreanPreviewIsolated');
 const readHandler = () => execFileSync('python3',[fileURLToPath(new URL('./read-handler.py',import.meta.url))],{encoding:'utf8'}).trim();
@@ -90,6 +90,21 @@ async function launch(reload) {
       evidence = state && {bridge:state.bridge==='0.70.4',signIn:state.path==='/signin',labels:state.labels,hook:state.hook,catalog:state.catalog};
       return state?.path === '/signin' && state.bridge === '0.70.4' && state.labels.every(Boolean);
     },'네이티브 브리지 또는 로그인 번역 4개 검증 실패').catch(error=>{console.error(evidence); throw error;});
+    if (reload) {
+      await until(async () => (await evaluate('typeof window.gatherKoPreference')) === 'object','언어 설정 브리지 대기');
+      assert.equal(await evaluate('window.gatherKoPreference.enabled'),false);
+      await until(async () => await evaluate(`(() => {
+        const chunks = window.rspackChunkgather_browser;
+        if (!chunks || chunks.push === Array.prototype.push) return false;
+        let installed = false;
+        chunks.push([['gather-ko-settings-test'],{},runtime=>{
+          installed = typeof Object.getOwnPropertyDescriptor(runtime.m,21254)?.set === 'function';
+        }]);
+        return installed;
+      })()`),'공식 웹 런타임의 언어 설정 연결 실패');
+      await page.send('Runtime.evaluate',{expression:'window.gatherKoPreference.set(true)',awaitPromise:true});
+      await page.send('Page.reload',{ignoreCache:true});
+    }
     await check();
     const pairs = JSON.parse(fs.readFileSync(new URL('../src/remote.json',import.meta.url)));
     assert.equal(Object.keys(pairs).length,3620);
@@ -109,6 +124,12 @@ async function launch(reload) {
       await check();
     }
     await until(()=>fs.existsSync(path.join(profile,'menu-verified')),'네이티브 메뉴 검증 실패');
+    if (!reload) {
+      assert.equal(await evaluate('window.gatherKoPreference.enabled'),true);
+      await page.send('Runtime.evaluate',{expression:'window.gatherKoPreference.set(false)',awaitPromise:true});
+      await page.send('Page.reload',{ignoreCache:true});
+      await until(async () => await evaluate(`window.gatherKoPreference?.enabled === false && document.querySelector('h1')?.textContent?.includes('Sign')`),'영어 로그인 화면 복귀 실패');
+    }
     fs.writeFileSync(path.join(profile,'request-quit'),'');
     const result = await until(()=>child.exitCode!==null || child.signalCode,'시험판 종료 실패');
     assert(result);

@@ -17,6 +17,7 @@ OFFICIAL = Path('/Applications/GatherV2.app')
 ARCHIVE = Path('Contents/Resources/app.asar')
 INFO = Path('Contents/Info.plist')
 VERSION = '0.70.4'
+LEGACY_HASH = '183257a10c45bc096cc8faa73e51d1c4b13ce5c611b8b8b95acdbacb1c47640e'
 HASH = 'eeb0773bf29b091b3470ef1a8057de982ccdcaed728851ab5c2cd7b3468e5dfd'
 REQUIREMENT = 'anchor apple generic and identifier "com.gather.GatherV2" and certificate leaf[subject.OU] = "W28UKP642P"'
 
@@ -83,11 +84,19 @@ def publish_new(source, target):
 def transact(command, app, state, validate=identity):
     backup, receipt = state/'original.bundle', state/'installed.json'
     check_closed(app)
-    if command == 'restore':
+    pending = state/'upgrade-pending.json'
+    if pending.exists():
+        if identity(app) == json.loads(pending.read_text()):
+            pending.replace(receipt)
+        else:
+            pending.unlink()
+    if command in ('restore', 'upgrade'):
         official(backup)
         before = identity(app)
         if before != json.loads(receipt.read_text()):
             raise ValueError('설치 이후 앱이 변경되어 복구를 중지합니다.')
+        if command == 'upgrade' and before[str(ARCHIVE)] != LEGACY_HASH:
+            raise ValueError('이전 영어 사전 교체 방식의 설치본만 마이그레이션할 수 있습니다.')
     else:
         official(app)
         before = identity(app)
@@ -105,7 +114,8 @@ def transact(command, app, state, validate=identity):
             copy(backup, stage)
             official(stage)
         else:
-            build(app, stage, work, 'production')
+            build(backup if command == 'upgrade' else app, stage, work,
+                  'upgrade' if command == 'upgrade' else 'production')
             if not backup.exists():
                 temp_backup = work/'original.bundle'
                 copy(app, temp_backup)
@@ -116,7 +126,7 @@ def transact(command, app, state, validate=identity):
             staged_receipt = work/'installed.json'
             staged_receipt.write_text(json.dumps(after))
             # Publish the recovery receipt before exchange so a crash leaves restore available.
-            staged_receipt.replace(receipt)
+            staged_receipt.replace(pending if command == 'upgrade' else receipt)
         check_closed(app)
         if identity(app) != before:
             raise ValueError('준비 중 대상 앱이 변경되었습니다.')
@@ -134,13 +144,15 @@ def transact(command, app, state, validate=identity):
                     f'보존한 이전 앱: {stage}. 복구 오류: {rollback_error}'
                 ) from validation_error
             raise
+        if command == 'upgrade':
+            pending.replace(receipt)
     finally:
         if not retain_stage:
             shutil.rmtree(work)
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['preview','install','restore','reapply','check'])
+    parser.add_argument('command', choices=['preview','install','restore','reapply','upgrade','check'])
     parser.add_argument('--app', type=Path, default=OFFICIAL)
     parser.add_argument('--output', type=Path, default=ROOT/'dist/Gather Korean Preview.app')
     args = parser.parse_args()

@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-dist = root / 'dist/Gather Korean Preview.app'
+dist = Path(os.environ.get('GATHER_KO_PREVIEW_APP', root / 'dist/Gather Korean Preview.app'))
 archive = Path('Contents/Resources/app.asar')
 qa_parent = root / '.local-native-qa'
 libc = ctypes.CDLL(None, use_errno=True)
@@ -53,7 +53,7 @@ local = work / 'Gather Korean Preview.app'
 if work.resolve().parent != qa_parent:
     raise RuntimeError('QA 실행 경로가 전용 부모 밖으로 향함')
 source = (root / 'tests/native.mjs').read_text()
-needle = "const app = fileURLToPath(new URL('../dist/Gather Korean Preview.app', import.meta.url));"
+needle = "const app = process.env.GATHER_KO_PREVIEW_APP || fileURLToPath(new URL('../dist/Gather Korean Preview.app', import.meta.url));"
 if source.count(needle) != 1:
     raise RuntimeError('native 테스트 대상 정의가 변경됨')
 report = root / 'LOCAL-NATIVE-QA.json'

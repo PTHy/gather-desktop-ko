@@ -21,7 +21,7 @@ class LocalQATest(unittest.TestCase):
             tests.mkdir()
             script = tests/'local-native-qa.py'
             shutil.copyfile(SOURCE, script)
-            (tests/'native.mjs').write_text("const app = fileURLToPath(new URL('../dist/Gather Korean Preview.app', import.meta.url));")
+            (tests/'native.mjs').write_text("const app = process.env.GATHER_KO_PREVIEW_APP || fileURLToPath(new URL('../dist/Gather Korean Preview.app', import.meta.url));")
             dist = root/'dist/Gather Korean Preview.app'
             resources = dist/'Contents/Resources'
             resources.mkdir(parents=True)

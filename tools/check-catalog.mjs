@@ -24,3 +24,5 @@ for (const [slot,id,call] of [['placeholder','4841a72','y'],['tooltip','9ee4e97'
   assert(components.includes(slot + ':(0,'+call+'.t)("'+id+'")'));
   assert(Object.hasOwn(reviewed,id));
 }
+const {checkSettingsComponent} = await import('../tests/settings-component.mjs');
+await checkSettingsComponent(components);
