@@ -6,7 +6,10 @@
     "test": "node --test tests/catalog.test.mjs",
     "test:native": "node tests/native.mjs",
     "test:package": "python3 tests/package.py",
-    "test:packaged-catalog": "node tests/packaged-catalog.mjs"
+    "test:packaged-catalog": "node tests/packaged-catalog.mjs",
+    "build:web": "node web/build.mjs",
+    "test:web": "node --test tests/web.test.mjs",
+    "test:release": "python3 tests/watch-gather.py"
   },
   "dependencies": {
     "@electron/asar": "4.3.4"

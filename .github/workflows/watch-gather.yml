@@ -1,0 +1,25 @@
+name: Gather 배포 확인
+on:
+  schedule:
+    - cron: '17 0,12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: gather-release-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [web, desktop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/watch-gather.py --target "$TARGET" --notify
+        env:
+          TARGET: ${{ matrix.target }}
+          GH_TOKEN: ${{ github.token }}
