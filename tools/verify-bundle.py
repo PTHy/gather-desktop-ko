@@ -47,6 +47,8 @@ orig['ElectronAsarIntegrity'] = new['ElectronAsarIntegrity']
 if mode == 'preview':
     orig.update(CFBundleIdentifier='com.gather.GatherV2.KoreanPreviewIsolated',CFBundleDisplayName='Gather Korean Preview',LSUIElement=True)
     orig.pop('CFBundleURLTypes',None)
+else:
+    orig.update(CFBundleName='Gather',CFBundleDisplayName='Gather')
 require(orig == new,'예상하지 않은 Info.plist 차이')
 for name in [Path('.'),*[f.relative_to(src) for f in (src/'Contents/Frameworks').glob('*.app')]]:
     require(entitlements(src/name) == entitlements(target/name),'entitlement 불일치')

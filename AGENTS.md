@@ -1,9 +1,23 @@
-# Applying the Gather Korean patch
+# Gather Korean patch
 
-Follow the installation sequence in README.md on the Mac that has Gather installed. Run commands from this checkout. Report results in Korean unless the user requests another language.
+Follow the selected installation path in README.md (web, macOS, or both). For web only, leave installed desktop apps alone. For both, verify and report each installation separately. Run commands from this checkout. Report results in Korean unless the user requests another language.
 
-- Check macOS, the app location, tool versions, and whether Gather is running. Allow the user to finish an active call and quit Gather before installation.
-- Inspect the sibling .gather-desktop-ko directory before choosing an operation. If installed.json exists, use the identity(app) helper in tools/gather-ko.py (load it via Python runpy.run_path) to verify the current signature and compare the identity with that receipt. A match means the patch is installed. If its app.asar SHA-256 is 183257a10c45bc096cc8faa73e51d1c4b13ce5c611b8b8b95acdbacb1c47640e and the user wants the selectable Korean locale, run npm ci and use upgrade after Gather closes. This rebuilds from the signed backup. Otherwise report the existing installation without reinstalling.
-- For a clean official installation use check, npm ci, npm test, then install. If the user restored the original and a backup exists, run check and use reapply instead of install. Pass --app explicitly for a nondefault GatherV2.app location. Set GATHER_KO_OFFICIAL_APP to that official app when running tests.
-- On unsupported builds, inconsistent backups, signature failures, or permission errors, report the actual error. Preserve the backup, receipt, and system security settings. Never substitute a new hash to force compatibility.
-- Verify the installer exit status. Distinguish successful bundle verification from observing the running UI. Give the restore command with the same app path.
+## Browser installation
+
+- Follow docs/web.md. Build from source with `node web/build.mjs`, or use the web archive from a compatible published release. The extension folder must contain manifest.json at its root.
+- Ask the user to select the directory in Chrome when necessary. Verify the active Gather tab after a reload. Do not claim that installing the files enabled the extension.
+- For both modes, a browser install can proceed independently of an active Gather desktop call.
+
+## Desktop installation
+
+- Follow docs/desktop.md. Run `python3 tools/gather-ko.py status` first. It verifies the app and, when present, the sibling backup and receipt. Both GatherV2.app and Gather.app in one folder are a collision.
+- For an official installation, run check, npm ci, npm test, then use the install or reapply command printed by status. Use archive-backup followed by install only when status verifies a new supported official build alongside an earlier signed backup. For an existing patch, use upgrade only when status recommends it. Use GATHER_KO_OFFICIAL_APP for tests against a nondefault official copy or backup.
+- Let the user finish any active call and quit Gather before installation or restore. A successful install uses Gather.app. Restore returns the signed app to its original path (GatherV2.app for legacy receipts). Supply the same --app directory for every operation at a nondefault location.
+- Report unsupported versions, inconsistent backups, signature errors and permission failures. Preserve the backup, receipt and system security settings. Never substitute a new hash to force compatibility.
+- Report the exit status and the restore command. Distinguish bundle verification from observing the running UI or testing an upstream update.
+
+## Repository layout
+
+- Keep shared office translations and locale behavior in src/. The browser extension lives in web/. The macOS installer and bundle verification live in tools/.
+- Keep upstream fingerprints in release/ and scheduled checks in .github/workflows/. An upstream change requires compatibility testing before publishing a patch release.
+- For browser work, test selection, persistence, fallback and removal. For desktop work, exercise install and restore on an isolated copy before reporting compatibility.
