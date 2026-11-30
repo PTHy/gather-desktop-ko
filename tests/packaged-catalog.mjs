@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 import * as asar from '@electron/asar';
 
 const official = (process.env.GATHER_KO_OFFICIAL_APP || '/Applications/GatherV2.app') + '/Contents/Resources/app.asar';
-const preview = fileURLToPath(new URL('../dist/Gather Korean Preview.app/Contents/Resources/app.asar',import.meta.url));
+const preview = (process.env.GATHER_KO_PREVIEW_APP || fileURLToPath(new URL('../dist/Gather Korean Preview.app',import.meta.url))) + '/Contents/Resources/app.asar';
 const preload = 'build/js/preload/appViewPreload.js';
 const original = asar.extractFile(official,preload);
 const patched = asar.extractFile(preview,preload);
@@ -22,6 +22,10 @@ try {
   w.Response = class extends Response {};
   const reply = new w.Response(JSON.stringify(sources),{headers:{'Content-Type':'application/json'}});
   Object.defineProperty(reply,'url',{value:url});
+  w.require = () => ({
+    contextBridge:{exposeInMainWorld:(key, value) => {w[key] = value;}},
+    ipcRenderer:{sendSync:() => JSON.parse(asar.extractFile(preview,'build/locales/ko.office.json'))}
+  });
   w.eval(injection);
   assert.equal(w.document.querySelectorAll('script').length,0);
   const translated = await reply.json();

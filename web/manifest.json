@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Gather 한국어 패치",
+  "version": "0.1.0",
+  "description": "Gather 웹 오피스에서 한국어를 선택합니다.",
+  "minimum_chrome_version": "111",
+  "action": { "default_popup": "popup.html", "default_title": "Gather 한국어 패치" },
+  "content_scripts": [
+    {
+      "matches": ["https://app.v2.gather.town/*"],
+      "js": ["page.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://app.v2.gather.town/*"],
+      "js": ["controls.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
