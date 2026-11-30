@@ -1,45 +1,42 @@
-# Gather 데스크톱 한국어 패치
+# Gather 한국어 패치
 
-macOS용 GatherV2 **0.70.4**에 적용하는 비공식 패치입니다. 메뉴·대화상자 사전 73개와 오피스 웹 빌드 `a91eb8e58`의 사전 3,620개를 처리합니다. 오피스 문구 중 브랜드명 등 57개는 원문을 유지합니다. 공식 Gather 앱은 각자의 Mac에 먼저 설치해야 합니다.
+Gather 오피스의 언어 설정에 **한국어**를 추가하는 비공식 커뮤니티 패치입니다. 브라우저에서는 Chrome 확장으로, macOS에서는 설치된 Gather에 사전을 추가해 사용합니다. 채팅 메시지, 사용자 이름, 채널 이름은 번역하지 않습니다.
 
-## Claude Code 또는 Codex로 설치
+| 어디서 사용하나요? | 설치 방법 | 번역 범위 |
+| --- | --- | --- |
+| 웹만 | [Chrome 확장 설치](docs/web.md) | 브라우저에서 연 오피스 |
+| 앱만 | [macOS 패치 설치](docs/desktop.md) | 데스크톱 메뉴·대화상자와 앱 안의 오피스 |
+| 둘 다 | [Chrome 확장 설치](docs/web.md) 후 [macOS 패치 설치](docs/desktop.md) | 브라우저와 앱에서 각각 한국어 선택 |
 
-Gather가 설치된 Mac에서 로컬 터미널과 파일에 접근할 수 있는 에이전트에게 아래 문장을 보내세요.
+둘 다 설치할 때는 브라우저와 앱에서 같은 오피스를 열고 각각 언어를 선택하세요. 한국어 사용 여부는 각 환경에 저장되므로 한쪽을 제거해도 다른 쪽은 계속 사용할 수 있습니다. Gather가 기본 제공하는 다른 언어를 선택하면 기존 계정 언어 설정이 적용됩니다.
 
-> https://github.com/PTHy/gather-desktop-ko 를 받아 README의 설치 절차대로 내 Mac의 Gather에 한글패치를 적용해 줘. 지원 버전과 기존 설치 여부를 먼저 확인하고 결과와 원복 방법을 알려 줘.
+### 데스크톱에 설치하기 전에
 
-## 설치 절차
+macOS 패치는 공식 앱을 백업하고 번역 파일을 추가한 뒤 이 Mac에서 다시 서명합니다. 적용 후 앱 이름은 **Gather**입니다. Gather의 공식 서명이 필요한 회사 Mac에서는 실행이 제한될 수 있습니다. 웹 확장만 설치하면 데스크톱 앱과 서명은 그대로 유지됩니다.
 
-macOS와 APFS, Python 3, Node.js 24.15 이상인 24.x(검증 버전 24.22.0), npm, 시스템 codesign, 앱 폴더 쓰기 권한이 필요합니다. 저장소를 내려받은 디렉터리에서 실행합니다.
+현재 데스크톱 패치 대상은 **Apple Silicon Mac에서 확인한 Gather 0.70.4 유니버설 빌드**입니다. 설치 도구가 공식 서명과 파일 해시를 검사합니다. 새 Gather 버전에 적용하려면 해당 빌드의 호환 릴리스를 확인하세요. [설치 상태 확인과 원복](docs/desktop.md)
 
-1. Gather에서 진행 중인 작업을 마치고 앱을 종료합니다. 앱의 기본 위치는 `/Applications/GatherV2.app`입니다.
-2. 아래 명령을 순서대로 실행합니다. 처음 두 검사는 지원되는 공식 원본과 패치 의존성을 확인합니다.
+### Claude Code 또는 Codex로 설치하기
 
-   ```sh
-   python3 tools/gather-ko.py check
-   npm ci
-   npm test
-   python3 tools/gather-ko.py install
-   ```
+원하는 방식과 이 저장소 주소를 함께 전달하세요. 릴리스가 있으면 해당 버전의 설치 문서를 사용하세요. 개발 중인 브랜치를 사용하려면 체크아웃한 브랜치 이름도 알려 주세요.
 
-3. 마지막 명령의 `install 검증 완료` 출력을 확인하고 Gather를 엽니다. 오피스의 설정 → 일반 → 언어에서 **한국어**를 선택합니다. 화면을 다시 불러오면 메뉴와 오피스에 적용됩니다. 통화 중이라면 변경 확인 창에서 취소하고 통화가 끝난 뒤 전환하세요.
+> https://github.com/PTHy/gather-desktop-ko 의 README에 따라 웹과 앱에 한국어 패치를 적용해 줘. 먼저 지원 버전과 기존 설치 상태를 확인하고, 설치 후 각 환경에서 한국어를 선택하는 방법과 원복 명령을 알려 줘.
 
-설치는 공식 서명과 원본 해시를 검사하고, 원본을 앱 옆의 `.gather-desktop-ko/original.bundle`에 백업합니다. 패치한 앱에는 로컬 ad hoc 서명이 적용됩니다. macOS 또는 조직 정책에 따라 실행이 제한될 수 있습니다. 실행이 막히면 오류를 확인하고 아래 명령으로 원복할 수 있습니다.
+웹만 필요하면 “웹에만”, Mac 앱만 필요하면 “앱에만”으로 바꾸면 됩니다. Chrome 확장을 직접 선택하거나 실행 중인 Gather를 종료해야 할 때는 설치 안내를 따르세요.
 
-## 기존 설치 및 원복
+### 업데이트 알림
 
-Gather를 종료한 뒤 원복하려면 다음 명령을 실행합니다.
+[저장소](https://github.com/PTHy/gather-desktop-ko)에서 **Watch → Custom → Releases → Apply**를 선택하세요. 패치가 릴리스되면 [GitHub 알림함](https://github.com/notifications)에서 확인할 수 있습니다. 이메일로도 받으려면 알림 설정의 **Watching**에서 **Email**을 켜세요. [내 알림 설정](https://github.com/settings/notifications) · [GitHub 알림 도움말](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications)
+
+공식 Gather가 바뀌면 감시 워크플로가 호환성 검토용 이슈를 엽니다. 패치 사용자는 [Releases](https://github.com/PTHy/gather-desktop-ko/releases)에서 지원 범위를 확인하고 필요한 파일을 받아 적용합니다. GitHub 알림이 설치된 앱이나 확장을 자동으로 업데이트하지는 않습니다. [릴리스 및 감시 운영](docs/releases.md)
+
+### 개발
+
+공용 오피스 번역은 `src/remote.json`, 데스크톱 메뉴 번역은 `src/native.json`에서 관리합니다. 오피스는 키와 영어 원문이 모두 일치하는 항목에 번역을 적용합니다.
 
 ```sh
-python3 tools/gather-ko.py restore
+npm ci
+npm run build:web
 ```
 
-이전 패치(영어 사전을 교체하던 공개판)에서 전환하려면 Gather를 종료하고 `python3 tools/gather-ko.py upgrade`를 실행합니다. 현재 앱이 기존 설치 영수증과 일치하고 백업에 공식 서명이 있는지 확인한 뒤 백업에서 다시 빌드합니다. 처음 전환하면 한국어를 유지합니다. 신규 설치에서는 Gather의 기존 언어를 유지합니다.
-
-백업을 유지한 채 원복한 동일 버전에 다시 적용할 때는 `install` 대신 `reapply`를 사용합니다. 현재 설치가 이미 패치 상태인지 판단할 때는 [에이전트 지침](AGENTS.md)을 참고하세요.
-
-## 지원 범위와 업데이트
-
-한국어를 고르면 이 Mac의 Gather 설정에 선택값이 저장됩니다. 공식 영어 사전은 보존되며 한국어 메뉴는 `ko.local.json`, 오피스 화면은 `ko.office.json`을 사용합니다. 다른 언어를 고르면 Gather의 계정 언어 변경 절차로 돌아갑니다. 업데이트 후 자동 재적용은 아직 제공하지 않습니다. 공식 업데이트 전에는 원복할 수 있습니다. 지원 버전이나 해시가 다르면 설치 도구가 중단됩니다. 오피스 영어 사전의 빌드 번호가 바뀌어도 키와 원문이 같은 항목은 번역합니다. 설정 컴포넌트 자체가 바뀌면 한국어 선택 항목을 다시 연결해야 할 수 있습니다. 메시지·사용자 이름·채널 이름은 번역 대상에서 제외됩니다.
-
-개발 검증에는 `npm run test:package`를 사용합니다. 임시 복사본에서 설치·복구를 실행합니다. 이 Mac에 이미 패치가 있다면 테스트용 공식본 경로를 `GATHER_KO_OFFICIAL_APP=/Applications/.gather-desktop-ko/original.bundle`로 지정합니다.
+`npm test`는 공식 macOS 앱에서 메뉴 원문과 로더를 검사합니다. `npm run test:package`는 임시 앱 복사본에 패치를 설치하고 복구합니다. 공식 앱의 백업으로 검사하려면 `GATHER_KO_OFFICIAL_APP`에 백업 경로를 지정하세요. 웹 확장은 `npm run test:web`, 릴리스 도구는 `npm run test:release`로 검사합니다. 현재 Gather 웹 배포와 번역 원문을 대조하려면 `node tools/check-catalog.mjs`를 실행하세요.
